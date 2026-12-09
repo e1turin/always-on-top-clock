@@ -111,7 +111,7 @@ fn open_vertical_window(cx: &mut App) {
         },
         |window, cx| cx.new(|cx| VerticalClock::new(window, cx)),
     )
-    .expect("failed to open window");
+    .detach_and_log_err(cx);
     cx.activate(true);
 }
 

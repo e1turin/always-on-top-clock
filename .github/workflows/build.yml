@@ -9,7 +9,7 @@ on:
 jobs:
   build-macos:
     name: Build macOS apps
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       SCCACHE_GHA_ENABLED: "true"
       RUSTC_WRAPPER: "sccache"

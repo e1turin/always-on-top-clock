@@ -1,6 +1,6 @@
 # GPUI Clock Widgets
 
-Native macOS and Windows always-on-top clock widgets built with **GPUI** (Zed's GPU-accelerated UI framework).
+Native macOS and Windows always-on-top clock widgets built with [GPUI](https://gpui.rs/), the GPU-accelerated UI framework from the creators of Zed.
 
 ## Apps
 
@@ -17,7 +17,9 @@ All widgets use persistent `WindowKind::PopUp` panels. They are draggable, remai
 
 ## Building
 
-The required [Zed](https://github.com/zed-industries/zed) crates are fetched automatically by Cargo at the commit pinned in `Cargo.toml`. Building requires:
+Building requires Rust 1.100 or newer. Cargo fetches the standalone [GPUI](https://crates.io/crates/gpui) crates from crates.io; no Zed source checkout is needed.
+
+Platform requirements:
 
 - **macOS:** Xcode.
 - **Windows:** Visual Studio Build Tools with the Desktop development with C++ workload and a Windows 10 or 11 SDK. GPUI's release build uses the SDK's `fxc.exe` shader compiler.

@@ -2,11 +2,11 @@
 
 use gpui::prelude::*;
 use gpui::{
-    actions, div, point, px, size, App, Bounds, Context, FocusHandle, FontWeight, KeyBinding, Menu,
-    MenuItem, MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds,
-    WindowControlArea, WindowKind, WindowOptions,
+    actions, div, point, px, size, App, Bounds, Context, FocusHandle, FontWeight, Menu, MenuItem,
+    MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds, WindowControlArea,
+    WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, Theme};
+use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
 use gpui_platform::application;
 use std::time::{Duration, Instant};
 
@@ -299,11 +299,7 @@ fn main() {
     application()
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
-            cx.bind_keys([
-                KeyBinding::new("secondary-n", NewWindow, None),
-                KeyBinding::new("secondary-w", CloseWindow, None),
-                KeyBinding::new("secondary-q", Quit, None),
-            ]);
+            cx.bind_keys(window_shortcuts(NewWindow, CloseWindow, Quit));
             cx.set_menus([Menu::new("Stopwatch").items([
                 MenuItem::action("New Stopwatch", NewWindow),
                 MenuItem::action("Close Stopwatch", CloseWindow),

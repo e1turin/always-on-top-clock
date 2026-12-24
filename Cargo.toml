@@ -2,6 +2,7 @@
 name = "gpui-clock-widget"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.100"
 license = "GPL-3.0-or-later"
 
 [lib]
@@ -28,8 +29,7 @@ default = []
 light-theme = []
 
 [dependencies]
-gpui = { git = "https://github.com/zed-industries/zed.git", rev = "56b1e79a5565164cd118ca6007243ea4c047f000", features = ["font-kit"] }
-gpui_platform = { git = "https://github.com/zed-industries/zed.git", rev = "56b1e79a5565164cd118ca6007243ea4c047f000", features = ["font-kit", "wayland", "x11"] }
+gpui = "0.3"
+gpui_platform = { version = "0.3", features = ["font-kit", "wayland", "x11"] }
 chrono = "0.4"
 anyhow = "1.0"
-gpui_shared_string = { git = "https://github.com/zed-industries/zed.git", rev = "56b1e79a5565164cd118ca6007243ea4c047f000" }

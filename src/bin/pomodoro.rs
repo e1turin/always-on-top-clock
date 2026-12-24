@@ -2,11 +2,11 @@
 
 use gpui::prelude::*;
 use gpui::{
-    actions, div, point, px, rgb, size, App, Bounds, Context, FocusHandle, FontWeight, KeyBinding,
-    Menu, MenuItem, MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds,
+    actions, div, point, px, rgb, size, App, Bounds, Context, FocusHandle, FontWeight, Menu,
+    MenuItem, MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds,
     WindowControlArea, WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, Theme};
+use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
 use gpui_platform::application;
 use std::time::Instant;
 
@@ -306,7 +306,7 @@ fn open_pomodoro_window(cx: &mut App) {
         },
         |window, cx| cx.new(|cx| Pomodoro::new(window, cx)),
     )
-    .expect("failed to open window");
+    .detach_and_log_err(cx);
     cx.activate(true);
 }
 
@@ -325,11 +325,7 @@ fn main() {
     application()
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
-            cx.bind_keys([
-                KeyBinding::new("secondary-n", NewWindow, None),
-                KeyBinding::new("secondary-w", CloseWindow, None),
-                KeyBinding::new("secondary-q", Quit, None),
-            ]);
+            cx.bind_keys(window_shortcuts(NewWindow, CloseWindow, Quit));
             cx.set_menus([Menu::new("Pomodoro Timer").items([
                 MenuItem::action("New Pomodoro Timer", NewWindow),
                 MenuItem::action("Close Pomodoro Timer", CloseWindow),

@@ -1,10 +1,29 @@
-use gpui::{rgb, FontFeatures, Hsla, Window};
+use gpui::{rgb, Action, FontFeatures, Hsla, KeyBinding, Window};
 use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Theme {
     Dark,
     Light,
+}
+
+/// Creates the common new, close, and quit bindings for this platform.
+pub fn window_shortcuts(
+    new_window: impl Action,
+    close_window: impl Action,
+    quit: impl Action,
+) -> [KeyBinding; 3] {
+    // GPUI's static key bindings do not resolve the `secondary-` alias.
+    let (new_key, close_key, quit_key) = if cfg!(target_os = "macos") {
+        ("cmd-n", "cmd-w", "cmd-q")
+    } else {
+        ("ctrl-n", "ctrl-w", "ctrl-q")
+    };
+    [
+        KeyBinding::new(new_key, new_window, None),
+        KeyBinding::new(close_key, close_window, None),
+        KeyBinding::new(quit_key, quit, None),
+    ]
 }
 
 /// Hands window movement over to the compositor / window manager. On Linux,
@@ -68,6 +87,31 @@ impl Theme {
         match self {
             Theme::Dark => rgb(0x222222).into(),
             Theme::Light => rgb(0xdddddd).into(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::window_shortcuts;
+    use gpui::{actions, AsKeystroke, Modifiers};
+
+    actions!(shortcut_tests, [TestAction]);
+
+    #[test]
+    fn window_shortcuts_use_the_platform_modifier() {
+        let bindings = window_shortcuts(TestAction, TestAction, TestAction);
+        let is_mac = cfg!(target_os = "macos");
+        let expected = Modifiers {
+            platform: is_mac,
+            control: !is_mac,
+            ..Default::default()
+        };
+        for (binding, key) in bindings.iter().zip(["n", "w", "q"]) {
+            assert_eq!(binding.keystrokes().len(), 1);
+            let keystroke = binding.keystrokes()[0].as_keystroke();
+            assert_eq!(keystroke.key, key);
+            assert_eq!(keystroke.modifiers, expected);
         }
     }
 }

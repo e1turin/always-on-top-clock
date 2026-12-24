@@ -1,5 +1,31 @@
+<<<<<<< HEAD
 use gpui::{rgb, Action, FontFeatures, Hsla, KeyBinding, Window};
+=======
+use chrono::{Local, Timelike};
+use gpui::{rgb, Context, FontFeatures, Hsla, Task, Window};
+>>>>>>> 9587f4d (fix time freeze on system sleep)
 use std::sync::Arc;
+use std::time::Duration;
+
+/// Keep waits short even for minute displays: monotonic timers can pause during sleep.
+pub fn clock_ticks<T: 'static>(cx: &mut Context<T>, show_seconds: bool) -> Task<()> {
+    let executor = cx.background_executor().clone();
+    cx.spawn(async move |view, cx| {
+        let mut previous = None;
+        loop {
+            let now = Local::now();
+            let key = (now.hour(), now.minute(), show_seconds.then(|| now.second()));
+            if previous != Some(key) {
+                if view.update(cx, |_, cx| cx.notify()).is_err() {
+                    break;
+                }
+                previous = Some(key);
+            }
+            let delay = 1_000_000_000 - now.nanosecond() % 1_000_000_000;
+            executor.timer(Duration::from_nanos(delay.into())).await;
+        }
+    })
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Theme {

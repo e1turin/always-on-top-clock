@@ -3,19 +3,17 @@
 use gpui::prelude::*;
 use gpui::{
     actions, div, point, px, size, App, Bounds, Context, FocusHandle, FontWeight, Menu, MenuItem,
-    MouseButton, QuitMode, Render, SharedString, TitlebarOptions, Window, WindowBounds,
-    WindowControlArea, WindowKind, WindowOptions,
+    MouseButton, QuitMode, Render, Task, TitlebarOptions, Window, WindowBounds, WindowControlArea,
+    WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
+use gpui_clock_widget::{clock_ticks, start_window_drag, tabular_figures, window_shortcuts, Theme};
 use gpui_platform::application;
-use std::time::{Duration, Instant};
 
 actions!(clock, [ToggleTheme, NewWindow, CloseWindow, Quit]);
 
 struct Clock {
     focus_handle: FocusHandle,
-    time_text: SharedString,
-    last_update: Instant,
+    _ticks: Task<()>,
     theme: Theme,
 }
 
@@ -26,27 +24,15 @@ impl Clock {
 
         Self {
             focus_handle,
-            time_text: Self::current_time().into(),
-            last_update: Instant::now(),
+            _ticks: clock_ticks(cx, true),
             theme: Default::default(),
         }
-    }
-
-    fn current_time() -> String {
-        let now = chrono::Local::now();
-        now.format("%H:%M:%S").to_string()
     }
 }
 
 impl Render for Clock {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.last_update.elapsed() >= Duration::from_secs(1) {
-            self.time_text = Self::current_time().into();
-            self.last_update = Instant::now();
-            cx.notify();
-        }
-        window.request_animation_frame();
-
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let now = chrono::Local::now();
         let bg = self.theme.bg();
         let fg = self.theme.fg();
 
@@ -70,7 +56,7 @@ impl Render for Clock {
                     .font_weight(FontWeight::BOLD)
                     .font_features(tabular_figures())
                     .text_color(fg)
-                    .child(self.time_text.clone()),
+                    .child(now.format("%H:%M:%S").to_string()),
             )
     }
 }

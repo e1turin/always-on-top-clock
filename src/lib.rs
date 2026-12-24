@@ -1,9 +1,5 @@
-<<<<<<< HEAD
-use gpui::{rgb, Action, FontFeatures, Hsla, KeyBinding, Window};
-=======
 use chrono::{Local, Timelike};
-use gpui::{rgb, Context, FontFeatures, Hsla, Task, Window};
->>>>>>> 9587f4d (fix time freeze on system sleep)
+use gpui::{rgb, Action, Context, FontFeatures, Hsla, KeyBinding, Task, Window};
 use std::sync::Arc;
 use std::time::Duration;
 

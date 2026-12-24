@@ -3,20 +3,17 @@
 use gpui::prelude::*;
 use gpui::{
     actions, div, point, px, size, App, Bounds, Context, FocusHandle, FontWeight, Menu, MenuItem,
-    MouseButton, QuitMode, Render, SharedString, TitlebarOptions, Window, WindowBounds,
-    WindowControlArea, WindowKind, WindowOptions,
+    MouseButton, QuitMode, Render, Task, TitlebarOptions, Window, WindowBounds, WindowControlArea,
+    WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
+use gpui_clock_widget::{clock_ticks, start_window_drag, tabular_figures, window_shortcuts, Theme};
 use gpui_platform::application;
-use std::time::{Duration, Instant};
 
 actions!(vertical, [ToggleTheme, NewWindow, CloseWindow, Quit]);
 
 struct VerticalClock {
     focus_handle: FocusHandle,
-    hours: SharedString,
-    minutes: SharedString,
-    last_update: Instant,
+    _ticks: Task<()>,
     theme: Theme,
 }
 
@@ -24,34 +21,18 @@ impl VerticalClock {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
-        let (h, m) = Self::current_hm();
 
         Self {
             focus_handle,
-            hours: h.into(),
-            minutes: m.into(),
-            last_update: Instant::now(),
+            _ticks: clock_ticks(cx, false),
             theme: Default::default(),
         }
-    }
-
-    fn current_hm() -> (String, String) {
-        let now = chrono::Local::now();
-        (now.format("%H").to_string(), now.format("%M").to_string())
     }
 }
 
 impl Render for VerticalClock {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.last_update.elapsed() >= Duration::from_secs(1) {
-            let (h, m) = Self::current_hm();
-            self.hours = h.into();
-            self.minutes = m.into();
-            self.last_update = Instant::now();
-            cx.notify();
-        }
-        window.request_animation_frame();
-
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let now = chrono::Local::now();
         let bg = self.theme.bg();
         let fg = self.theme.fg();
 
@@ -76,7 +57,7 @@ impl Render for VerticalClock {
                     .font_weight(FontWeight::BOLD)
                     .font_features(tabular_figures())
                     .text_color(fg)
-                    .child(self.hours.clone()),
+                    .child(now.format("%H").to_string()),
             )
             .child(
                 div()
@@ -84,7 +65,7 @@ impl Render for VerticalClock {
                     .font_weight(FontWeight::BOLD)
                     .font_features(tabular_figures())
                     .text_color(fg)
-                    .child(self.minutes.clone()),
+                    .child(now.format("%M").to_string()),
             )
     }
 }

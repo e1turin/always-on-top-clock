@@ -2,19 +2,11 @@
 
 use gpui::prelude::*;
 use gpui::{
-<<<<<<< HEAD
     actions, div, point, px, size, App, Bounds, Context, FocusHandle, FontWeight, Menu, MenuItem,
-    MouseButton, QuitMode, Render, SharedString, TitlebarOptions, Window, WindowBounds,
-    WindowControlArea, WindowKind, WindowOptions,
+    MouseButton, QuitMode, Render, Task, TitlebarOptions, Window, WindowBounds, WindowControlArea,
+    WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
-=======
-    actions, div, point, px, size, App, Bounds, Context, FocusHandle, FontWeight, KeyBinding, Menu,
-    MenuItem, MouseButton, QuitMode, Render, Task, TitlebarOptions, Window, WindowBounds,
-    WindowControlArea, WindowKind, WindowOptions,
-};
-use gpui_clock_widget::{clock_ticks, start_window_drag, tabular_figures, Theme};
->>>>>>> 9587f4d (fix time freeze on system sleep)
+use gpui_clock_widget::{clock_ticks, start_window_drag, tabular_figures, window_shortcuts, Theme};
 use gpui_platform::application;
 
 actions!(vertical, [ToggleTheme, NewWindow, CloseWindow, Quit]);

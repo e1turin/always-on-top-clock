@@ -1,7 +1,48 @@
 use chrono::{Local, Timelike};
-use gpui::{rgb, Action, Context, FontFeatures, Hsla, KeyBinding, Task, Window};
+use gpui::{
+    px, rgb, svg, Action, Context, FontFeatures, Hsla, KeyBinding, Styled, Svg, Task, Window,
+};
 use std::sync::Arc;
 use std::time::Duration;
+
+pub enum TimerIcon {
+    Play,
+    Pause,
+    Skip,
+    Reset,
+    Back,
+}
+
+impl TimerIcon {
+    pub fn playback(running: bool) -> Self {
+        if running {
+            Self::Pause
+        } else {
+            Self::Play
+        }
+    }
+
+    pub fn render(self, color: Hsla) -> Svg {
+        let data = match self {
+            Self::Play => {
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 2L14 8 4 14Z"/></svg>"#
+            }
+            Self::Pause => {
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 2h3v12H3zM10 2h3v12h-3z"/></svg>"#
+            }
+            Self::Skip => {
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M2 2L11 8 2 14ZM12 2h2v12h-2z"/></svg>"#
+            }
+            Self::Reset => {
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 3v4h4M2 7a6 6 0 1 1 1 4.5"/></svg>"#
+            }
+            Self::Back => {
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 8H2m5-5L2 8l5 5"/></svg>"#
+            }
+        };
+        svg().data(data.as_bytes()).size(px(16.0)).text_color(color)
+    }
+}
 
 /// Keep waits short even for minute displays: monotonic timers can pause during sleep.
 pub fn clock_ticks<T: 'static>(cx: &mut Context<T>, show_seconds: bool) -> Task<()> {

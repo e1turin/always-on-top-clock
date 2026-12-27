@@ -6,11 +6,7 @@ use gpui::{
     MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds, WindowControlArea,
     WindowKind, WindowOptions,
 };
-<<<<<<< HEAD
-use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
-=======
-use gpui_clock_widget::{start_window_drag, tabular_figures, Theme, TimerIcon};
->>>>>>> e36f358 (add custom icons)
+use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme, TimerIcon};
 use gpui_platform::application;
 use std::time::{Duration, Instant};
 

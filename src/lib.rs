@@ -1,6 +1,5 @@
 use chrono::{Local, Timelike};
 use gpui::{rgb, Action, Context, FontFeatures, Hsla, KeyBinding, Task, Window};
-
 use std::sync::Arc;
 use std::time::Duration;
 

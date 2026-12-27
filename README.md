@@ -1,152 +1,100 @@
-# GPUI Clock Widgets
+# Always on Top Clock
 
-Native macOS and Windows always-on-top clock widgets built with [GPUI](https://gpui.rs/), the GPU-accelerated UI framework from the creators of Zed.
+Keep a clock or timer above your other windows while you work. Choose from four independent desktop apps for macOS, Windows, and Linux.
 
-## Apps
+**[Download the desktop apps](https://github.com/e1turin/always-on-top-clock/releases/latest)** · [Try it in your browser](https://e1turin.github.io/always-on-top-clock/) · [Build from source](#build-from-source)
 
-| App | Binary | Window | Description |
-|-----|--------|--------|-------------|
-| **PiP Clock** | `clock` | 300×300 | `HH:MM:SS` digital clock |
-| **PiP Vertical** | `vertical` | 300×300 | Hours over minutes in large type |
-| **PiP Pomodoro** | `pomodoro` | 200×200 | 25/5/15 min timer with session tracking |
-| **PiP Stopwatch** | `stopwatch` | 150×150 | Stopwatch with stop/start, reset, and interval history controls |
+![Clock showing 15:38:45, Vertical Clock with hours above minutes, Pomodoro Timer on a five-minute break, and Stopwatch with four saved intervals](assets/screenshots/widgets.webp)
 
-All widgets use persistent `WindowKind::PopUp` panels. They are draggable, remain visible when focus moves to another app, and stay above normal windows. On macOS they also remain visible across Spaces and hide their traffic-light controls. On Windows they use GPUI's topmost tool-window implementation. Clicking a widget activates its app so keyboard shortcuts work.
+## Get started
 
-![](./misc/preview.jpeg)
+Choose **Clock**, **Vertical Clock**, **Pomodoro Timer**, or **Stopwatch** from the [latest release](https://github.com/e1turin/always-on-top-clock/releases/latest). Download the ZIP for your platform. The default theme is dark. For a light background, choose the file with `Light` in its name.
 
-## Building
+| Platform | Example download | How to run |
+| --- | --- | --- |
+| macOS | `Clock.zip` | Unzip and drag `Clock.app` to Applications. |
+| Windows | `Clock-Windows.zip` | Extract the ZIP and open `Clock.exe`. |
+| Linux (x86-64) | `Clock-Linux.zip` | Extract the ZIP and run `./Clock` from the extracted folder. |
 
-Building requires Rust 1.100 or newer. From the project directory, `rustup` automatically selects the version pinned in `rust-toolchain.toml` without changing your global default. Cargo fetches the standalone [GPUI](https://crates.io/crates/gpui) crates from crates.io; no Zed source checkout is needed.
+On first launch, macOS may warn that Apple couldn't verify the app. The bundles use ad hoc signatures and aren't notarized. Windows SmartScreen may also warn because the executables are unsigned.
 
-Platform requirements:
+To try the clocks or Pomodoro timer without installing anything, open the [web version](https://e1turin.github.io/always-on-top-clock/), choose a mode, and click **Start PiP** in a browser that supports picture-in-picture. The stopwatch is desktop-only.
 
-- **macOS:** Xcode.
-- **Windows:** Visual Studio Build Tools with the Desktop development with C++ workload and a Windows 10 or 11 SDK. GPUI's release build uses the SDK's `fxc.exe` shader compiler.
-- **Linux:** a recent Linux distribution with development packages for Fontconfig, Wayland, X11/XCB, and xkbcommon (on Debian/Ubuntu: `libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev`).
+## Arrange your widgets
 
-The default build is dark. The `light-theme` Cargo feature selects the light theme at compile time:
+Drag a widget by its background to move it. **Clock** shows local time in 24-hour format with seconds. **Vertical Clock** stacks hours above minutes. Resize either clock to fit your workspace. The two timers have fixed sizes.
 
-```bash
-cargo build --release                         # dark (default)
-cargo build --release --features light-theme  # light
+On macOS, widgets follow you across Spaces. On Linux, your window manager determines whether they stay on top.
+
+Click a widget before using its shortcuts. You can open several independent timers at once.
+
+| Action | macOS | Windows and Linux |
+| --- | --- | --- |
+| Open another window of the same app | `⌘ N` | `Ctrl+N` |
+| Close the active window | `⌘ W` | `Ctrl+W` |
+| Quit the app and close all its windows | `⌘ Q` | `Ctrl+Q` |
+
+## Use the timers
+
+| Pomodoro Timer | Stopwatch |
+| --- | --- |
+| ![A running work session and a paused break, with play or pause, skip, and reset controls](assets/screenshots/pomodoro.webp) | ![The stopwatch with an interval count of four and the list of four saved times](assets/screenshots/stopwatch.webp) |
+| Work for **25 minutes**, then take a **5-minute break**. Every fourth break lasts **15 minutes**. The dots track your progress through the cycle. | Press **Play** to start or resume. **Reset** saves the elapsed time as an interval. If the stopwatch is running, the next interval starts immediately. |
+| Press **Play** to start each phase. **Skip** moves to the next phase and waits. **Reset** returns to the first work session. | Click the **interval count** at the bottom left to review saved times. Use the back arrow to return. Closing the window clears its history. |
+
+## Build from source
+
+The desktop apps use Rust and [GPUI](https://gpui.rs/). Each [widget](src/bin/) has its own entry point. They share [themes, timer icons, clock updates, and window shortcuts](src/lib.rs).
+
+Install [rustup](https://rustup.rs/) and run the commands below from the repository root. Rustup selects the [pinned toolchain](rust-toolchain.toml) automatically.
+
+- **macOS** requires Xcode. The command below compiles shaders at runtime so you can skip the optional Metal toolchain.
+- **Windows** requires Visual Studio Build Tools with **Desktop development with C++** and a Windows 10 or 11 SDK that includes `fxc.exe`.
+- **Linux** requires development packages for Fontconfig, Wayland, X11/XCB, and xkbcommon. On Debian or Ubuntu, install them with the following command.
+
+  ```sh
+  sudo apt install libfontconfig-dev libwayland-dev libx11-xcb-dev \
+    libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev
+  ```
+
+Run one widget with Cargo. Replace `clock` with `vertical`, `pomodoro`, or `stopwatch` to launch a different one.
+
+```sh
+# macOS
+cargo run --locked --release --bin clock --features gpui_platform/runtime_shaders
+
+# Windows or Linux
+cargo run --locked --release --bin clock
 ```
 
-## Running
+Dark is the default. Append `--features light-theme` to either command for a light build. To compile all four apps together, use `cargo build --locked --release --bins` with the same platform and theme flags.
 
-```bash
-cargo run --release --bin clock
-cargo run --release --bin vertical
-cargo run --release --bin pomodoro
-cargo run --release --bin stopwatch
-```
+<details>
+<summary>Package both themes</summary>
 
-Keyboard shortcuts available in every app use `Cmd` on macOS and `Ctrl` on Windows:
+Run the Python script for your platform. Each script builds all four apps in both themes.
 
-- `Cmd/Ctrl+N` opens another independent window of the same app.
-- `Cmd/Ctrl+W` closes the active window.
-- `Cmd/Ctrl+Q` closes all windows and quits the app.
+| Platform | Command | Output | Staged binaries |
+| --- | --- | --- | --- |
+| macOS | `python3 build-apps.py` | `.app` bundles in `target/apps/` | `target/binaries/` |
+| Windows | `python build-windows.py` | ZIPs in `target/windows-apps/` | `target/windows-binaries/` |
+| Linux | `python3 build-linux.py` | ZIPs in `target/linux-apps/` | `target/linux-binaries/` |
 
-## Creating macOS .app Bundles
+Pass `--skip-build` to reuse the binaries in the staging directory’s `dark/` and `light/` subdirectories. The macOS script signs bundles ad hoc and uses the [included icons](assets/icons/). To regenerate the icons, install Pillow and run `python3 misc/generate-icons.py`.
 
-Run the build script to compile all binaries in both dark and light variants, assemble their application bundles, and sign them ad hoc:
+</details>
 
-```bash
-./build-apps.py
-```
+<details>
+<summary>Publish a release</summary>
 
-The script enables GPUI runtime shaders, so it does not require the optional command-line Metal toolchain. Intermediate binaries are staged in `target/binaries/{dark,light}`.
+The [Build workflow](.github/workflows/build.yml) runs on pushes to `main`, tags matching `v*`, and manual runs. It uploads three artifacts named `apps`, `windows-apps`, and `linux-apps`.
 
-To assemble bundles from binaries that are already staged there without rebuilding, use:
+1. Push a version tag such as `v1.0.0`.
+2. Wait for the build to succeed on all three platforms.
+3. In GitHub Actions, run the [Release workflow](.github/workflows/release.yml) manually with the same tag. It publishes a separate ZIP for each app, theme, and platform.
 
-```bash
-./build-apps.py --skip-build
-```
-
-Outputs `.app` bundles to `target/apps/`. Dark apps retain their usual names; light apps have a ` Light` suffix, for example `Clock Light.app`. Each bundle includes a matching dark or light icon from `assets/icons/`. Drag the apps to `/Applications` to install.
-
-## Creating Windows Packages
-
-Run the Windows packaging script from a Windows command prompt or PowerShell session:
-
-```powershell
-python build-windows.py
-```
-
-It compiles all binaries in dark and light variants and outputs standalone ZIP archives to `target/windows-apps/`, such as `Clock-Windows.zip` and `Clock Light-Windows.zip`. Each archive contains the corresponding `.exe` and the project license. To package binaries already staged in `target/windows-binaries/{dark,light}`, use:
-
-```powershell
-python build-windows.py --skip-build
-```
-
-Extract an archive and run its `.exe`; no installer is currently provided. CI-produced Windows executables are unsigned, so Windows Defender SmartScreen may show an unrecognized-app warning. Code signing requires a Windows code-signing certificate.
-
-The committed icon assets are ready to package and do not add a build dependency. To regenerate them after editing `misc/generate-icons.py`, install Pillow and run:
-
-```bash
-python3 misc/generate-icons.py
-```
-
-## Creating Linux Packages
-
-Run the Linux packaging script from a Linux shell:
-
-```bash
-python3 build-linux.py
-```
-
-It compiles all binaries in dark and light variants and outputs standalone ZIP archives to `target/linux-apps/`, such as `Clock-Linux.zip` and `Clock Light-Linux.zip`. Each archive contains the corresponding executable and the project license. To package binaries already staged in `target/linux-binaries/{dark,light}`, use:
-
-```bash
-python3 build-linux.py --skip-build
-```
-
-Extract an archive and run its executable; no installer is currently provided. The CI artifacts are built on Ubuntu 22.04 for `x86_64` Linux systems.
-
-## Gatekeeper
-
-The bundles are signed ad-hoc during `build-apps.py`, so macOS won't treat them as damaged. However, because they are not signed with a Developer ID or notarized, the first time you open a downloaded app you'll get the "Apple cannot check it for malicious software" dialog. To open it:
-
-- Right-click the app and choose **Open**, then confirm, or
-- Remove the quarantine flag from the command line:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/PiP\ Clock.app
-```
-
-For a fully seamless install (no warning at all), the app needs to be signed with an Apple Developer ID certificate and notarized — that requires a paid Apple Developer account.
-
-## CI / Releases
-
-The `Build` workflow runs on every push to `main`, on version tags matching `v*`, and when started manually. It builds the macOS `.app` archives, Windows `.exe` archives, and Linux executable archives in separate jobs, uploading them as `apps`, `windows-apps`, and `linux-apps` artifacts. It does not create releases.
-
-To publish a release:
-
-1. Tag a commit and push the tag:
-
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-
-2. Once that build for tag succeeds, go to the **Actions** tab, open the `Release` workflow, and run it manually, entering the tag (e.g. `v1.0.0`) as input.
-
-The release is versioned by the tag and attaches each dark app and its light counterpart as a separate ZIP. macOS archives retain names such as `Clock.zip` and `Clock Light.zip`; Windows archives use names such as `Clock-Windows.zip` and `Clock Light-Windows.zip`; Linux archives use names such as `Clock-Linux.zip` and `Clock Light-Linux.zip`.
-
-## Architecture
-
-```
-src/
-├── lib.rs              # Shared Theme enum (Dark / Light)
-└── bin/
-    ├── clock.rs        # HH:MM:SS clock, ticks every second
-    ├── vertical.rs     # Large hours/minutes, ticks every second
-    ├── pomodoro.rs     # Phase-based timer with UI controls
-    └── stopwatch.rs    # Stopwatch with stop/start, reset, and interval history controls
-```
-
-Each binary is a standalone GPUI application using `gpui_platform::application()` as the entry point. Application windows use `WindowKind::PopUp`, which maps to persistent panels on macOS and topmost tool windows on Windows; their root elements activate the app on click for keyboard shortcut handling.
+</details>
 
 ## License
 
-This project is licensed under the [GNU General Public License, version 3 or later](./LICENSE). Third-party dependencies remain subject to their respective licenses.
+[GNU General Public License v3.0 or later](LICENSE). Third-party dependencies retain their respective licenses.

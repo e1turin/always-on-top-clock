@@ -6,7 +6,7 @@ use gpui::{
     MenuItem, MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds,
     WindowControlArea, WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
+use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme, TimerIcon};
 use gpui_platform::application;
 use std::time::Instant;
 
@@ -154,7 +154,7 @@ impl Render for Pomodoro {
         let mins = (self.remaining / 60.0).floor() as u32;
         let secs = (self.remaining % 60.0).floor() as u32;
         let countdown = format!("{:02}:{:02}", mins, secs);
-        let play_label = if self.running { "⏸" } else { "▶" };
+
         let completed = self.completed_sessions();
 
         div()
@@ -232,9 +232,7 @@ impl Render for Pomodoro {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .text_sm()
-                            .text_color(accent)
-                            .child(play_label)
+                            .child(TimerIcon::playback(self.running).render(accent))
                             .on_click(cx.listener(|this: &mut Pomodoro, _, _, cx| {
                                 this.toggle_play();
                                 cx.notify();
@@ -252,9 +250,7 @@ impl Render for Pomodoro {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .text_sm()
-                            .text_color(accent)
-                            .child("⏭")
+                            .child(TimerIcon::Skip.render(accent))
                             .on_click(cx.listener(|this: &mut Pomodoro, _, _, cx| {
                                 this.skip();
                                 cx.notify();
@@ -272,9 +268,7 @@ impl Render for Pomodoro {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .text_sm()
-                            .text_color(accent)
-                            .child("↺")
+                            .child(TimerIcon::Reset.render(accent))
                             .on_click(cx.listener(|this: &mut Pomodoro, _, _, cx| {
                                 this.reset();
                                 cx.notify();

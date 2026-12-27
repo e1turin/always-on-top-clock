@@ -6,7 +6,7 @@ use gpui::{
     MouseButton, QuitMode, Render, TitlebarOptions, Window, WindowBounds, WindowControlArea,
     WindowKind, WindowOptions,
 };
-use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme};
+use gpui_clock_widget::{start_window_drag, tabular_figures, window_shortcuts, Theme, TimerIcon};
 use gpui_platform::application;
 use std::time::{Duration, Instant};
 
@@ -154,13 +154,10 @@ impl Render for Stopwatch {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .text_lg()
                         .rounded_full()
                         .bg(dim)
                         .shadow_sm()
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(accent)
-                        .child("←")
+                        .child(TimerIcon::Back.render(accent))
                         .on_click(cx.listener(|this: &mut Stopwatch, _, _, cx| {
                             this.showing_intervals = false;
                             cx.notify();
@@ -168,7 +165,7 @@ impl Render for Stopwatch {
                 )
         } else {
             let time_text = Self::format_duration(self.elapsed());
-            let stop_label = if self.running { " ⏸" } else { "▶" };
+
             let interval_count_text = self.intervals.len().to_string();
 
             div()
@@ -219,14 +216,11 @@ impl Render for Stopwatch {
                             div()
                                 .id("stop")
                                 .occlude()
-                                .px_2()
-                                .rounded_full()
-                                .border_dashed()
+                                .size_6()
                                 .flex()
-                                .text_sm()
-                                .text_color(accent)
-                                .font_weight(FontWeight::BOLD)
-                                .child(stop_label)
+                                .items_center()
+                                .justify_center()
+                                .child(TimerIcon::playback(self.running).render(accent))
                                 .on_click(cx.listener(|this: &mut Stopwatch, _, _, cx| {
                                     this.toggle_stop();
                                     cx.notify();
@@ -236,16 +230,11 @@ impl Render for Stopwatch {
                             div()
                                 .id("reset")
                                 .occlude()
-                                .px_2()
-                                .rounded_full()
-                                .border_dashed()
+                                .size_6()
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .text_sm()
-                                .text_color(accent)
-                                .font_weight(FontWeight::BOLD)
-                                .child("↺")
+                                .child(TimerIcon::Reset.render(accent))
                                 .on_click(cx.listener(|this: &mut Stopwatch, _, _, cx| {
                                     this.reset();
                                     cx.notify();

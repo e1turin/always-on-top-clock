@@ -20,7 +20,10 @@ jobs:
           path: gpui-clock-widget
 
       - name: Install Rust
-        run: rustup default 1.100.0
+        working-directory: gpui-clock-widget
+        run: |
+          rustup toolchain install --no-update
+          rustc --version
 
       - name: Run sccache-cache
         uses: mozilla-actions/sccache-action@v0.0.11
@@ -69,7 +72,10 @@ jobs:
           path: gpui-clock-widget
 
       - name: Install Rust
-        run: rustup default 1.100.0
+        working-directory: gpui-clock-widget
+        run: |
+          rustup toolchain install --no-update
+          rustc --version
 
       - name: Cache Cargo registry
         uses: actions/cache@v4
@@ -102,7 +108,10 @@ jobs:
           path: gpui-clock-widget
 
       - name: Install Rust
-        run: rustup default 1.100.0
+        working-directory: gpui-clock-widget
+        run: |
+          rustup toolchain install --no-update
+          rustc --version
 
       - name: Install Linux build dependencies
         run: |

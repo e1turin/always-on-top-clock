@@ -17,7 +17,7 @@ All widgets use persistent `WindowKind::PopUp` panels. They are draggable, remai
 
 ## Building
 
-Building requires Rust 1.100 or newer. Cargo fetches the standalone [GPUI](https://crates.io/crates/gpui) crates from crates.io; no Zed source checkout is needed.
+Building requires Rust 1.100 or newer. From the project directory, `rustup` automatically selects the version pinned in `rust-toolchain.toml` without changing your global default. Cargo fetches the standalone [GPUI](https://crates.io/crates/gpui) crates from crates.io; no Zed source checkout is needed.
 
 Platform requirements:
 
